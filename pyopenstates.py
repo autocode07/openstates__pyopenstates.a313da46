@@ -381,7 +381,6 @@ def search_districts(state, chamber):
        A list of matching :ref:`District` dictionaries
     """
     if chamber:
-        chamber = chamber.lower()
         if chamber not in ["upper", "lower"]:
             raise ValueError('Chamber must be "upper" or "lower"')
         organizations = get_organizations(state=state)
