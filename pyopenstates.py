@@ -76,11 +76,7 @@ def _get(uri, params=None):
                         result[key] = datetime.strptime(result[key],
                                                         "%Y-%m-%d %H:%M:%S")
                     except ValueError:
-                        try:
-                            result[key] = datetime.strptime(result[key],
-                                                            "%Y-%m-%d")
-                        except ValueError:
-                            pass
+                        pass
                 elif type(result[key]) == dict:
                     result[key] = _convert_timestamps(result[key])
                 elif type(result) == list:
