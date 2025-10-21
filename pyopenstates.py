@@ -69,25 +69,6 @@ def _get(uri, params=None):
     """
     def _convert_timestamps(result):
         """Converts a string timestamps from an api result API to a datetime"""
-        if type(result) == dict:
-            for key in result.keys():
-                if type(result[key]) == unicode:
-                    try:
-                        result[key] = datetime.strptime(result[key],
-                                                        "%Y-%m-%d %H:%M:%S")
-                    except ValueError:
-                        try:
-                            result[key] = datetime.strptime(result[key],
-                                                            "%Y-%m-%d")
-                        except ValueError:
-                            pass
-                elif type(result[key]) == dict:
-                    result[key] = _convert_timestamps(result[key])
-                elif type(result) == list:
-                    result = list(map(lambda r: _convert_timestamps(r),
-                                      result))
-        elif type(result) == list:
-            result = list(map(lambda r: _convert_timestamps(r), result))
 
         return result
 
