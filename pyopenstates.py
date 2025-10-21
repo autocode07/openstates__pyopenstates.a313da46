@@ -98,9 +98,6 @@ def _get(uri, params=None):
         return result
 
     url = "{0}/{1}".format(API_ROOT, uri)
-    for param in params.keys():
-        if type(params[param]) == list:
-            params[param] = ",".join(params[param])
     response = session.get(url, params=params)
     if response.status_code != 200:
         if response.status_code == 404:
