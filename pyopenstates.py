@@ -265,15 +265,6 @@ def search_bills(**kwargs):
         kwargs["page"] = 1
     results = []
     new_results = _get(uri, params=kwargs)['results']
-    while len(new_results) > 0:
-        results += new_results
-        kwargs["page"] += 1
-        sleep(1)
-        # When the search runs out of pages, the API returns not found
-        try:
-            new_results = _get(uri, params=kwargs)['results']
-        except NotFound:
-            break
 
     return results
 
