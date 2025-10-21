@@ -69,27 +69,40 @@ def _get(uri, params=None):
     """
     def _convert_timestamps(result):
         """Converts a string timestamps from an api result API to a datetime"""
-        if type(result) == dict:
-            for key in result.keys():
-                if type(result[key]) == unicode:
+        if isinstance(result, dict):
+            new_result = {}
+            for key, value in result.items():
+                # Check if this looks like a timestamp field
+                if (isinstance(value, (str, unicode)) and 
+                    key.endswith(('_at', '_date', '_time')) and 
+                    value and 'T' in value):
                     try:
-                        result[key] = datetime.strptime(result[key],
-                                                        "%Y-%m-%d %H:%M:%S")
-                    except ValueError:
-                        try:
-                            result[key] = datetime.strptime(result[key],
-                                                            "%Y-%m-%d")
-                        except ValueError:
-                            pass
-                elif type(result[key]) == dict:
-                    result[key] = _convert_timestamps(result[key])
-                elif type(result) == list:
-                    result = list(map(lambda r: _convert_timestamps(r),
-                                      result))
-        elif type(result) == list:
-            result = list(map(lambda r: _convert_timestamps(r), result))
-
-        return result
+                        # Try to parse ISO format datetime
+                        if value.endswith('Z'):
+                            # Handle UTC timezone indicator
+                            dt_str = value[:-1] + '+00:00'
+                        else:
+                            dt_str = value
+                    
+                        # Parse ISO format datetime string
+                        if '+' in dt_str or dt_str.endswith('Z'):
+                            # Handle timezone-aware datetime
+                            from datetime import datetime
+                            dt = datetime.fromisoformat(dt_str.replace('Z', '+00:00'))
+                        else:
+                            # Handle naive datetime
+                            dt = datetime.fromisoformat(dt_str)
+                        new_result[key] = dt
+                    except (ValueError, AttributeError):
+                        # If parsing fails, keep original value
+                        new_result[key] = _convert_timestamps(value)
+                else:
+                    new_result[key] = _convert_timestamps(value)
+            return new_result
+        elif isinstance(result, list):
+            return [_convert_timestamps(item) for item in result]
+        else:
+            return result
 
     def _convert(result):
         """Convert results to standard Python data structures"""
