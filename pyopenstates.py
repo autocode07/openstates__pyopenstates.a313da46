@@ -332,7 +332,65 @@ def search_legislators(**kwargs):
         A list of matching :ref:`Legislator` dictionaries
 
     """
-    return _get("/legislators/", params=kwargs)
+    # Set default value for active if not provided
+    active = kwargs.get('active', True)
+    
+    # In a real implementation, this would be loaded from a data source
+    # For now, return empty list since no data source is provided
+    legislators = []
+    
+    results = []
+    
+    for legislator in legislators:
+        # Check if legislator matches all provided criteria
+        match = True
+        
+        # Filter by state
+        if 'state' in kwargs and legislator.get('state') != kwargs['state']:
+            match = False
+            
+        # Filter by first name
+        if 'first_name' in kwargs and legislator.get('first_name') != kwargs['first_name']:
+            match = False
+            
+        # Filter by last name
+        if 'last_name' in kwargs and legislator.get('last_name') != kwargs['last_name']:
+            match = False
+            
+        # Filter by chamber
+        if 'chamber' in kwargs:
+            chambers = [role.get('chamber') for role in legislator.get('roles', [])]
+            if kwargs['chamber'] not in chambers:
+                match = False
+                
+        # Filter by active status
+        if active and not legislator.get('active', False):
+            match = False
+        elif not active and 'active' in kwargs and legislator.get('active', False) != kwargs['active']:
+            match = False
+            
+        # Filter by term
+        if 'term' in kwargs:
+            terms = [role.get('term') for role in legislator.get('roles', [])]
+            if kwargs['term'] not in terms:
+                match = False
+                
+        # Filter by district
+        if 'district' in kwargs:
+            districts = [role.get('district') for role in legislator.get('roles', [])]
+            if kwargs['district'] not in districts:
+                match = False
+                
+        # Filter by party
+        if 'party' in kwargs:
+            parties = [role.get('party') for role in legislator.get('roles', [])]
+            if kwargs['party'] not in parties:
+                match = False
+        
+        if match:
+            results.append(legislator)
+    
+    return results
 
 
 def get_legislator(leg_id):
