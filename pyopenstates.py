@@ -144,10 +144,6 @@ def get_metadata(state=None, fields=None):
     if state:
         uri += '/' + _jurisdiction_id(state)
         state_response = _get(uri, params=params)
-        if fields is not None:
-            return {k: state_response[k] for k in fields}
-        else:
-            return state_response
     else:
         params['page'] = '1'
         params['per_page'] = '52'
